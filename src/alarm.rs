@@ -40,7 +40,7 @@ where
 
     /// Set the alarm day [1-31], keeping the AE bit unchanged.
     pub fn set_alarm_day(&mut self, day: u8) -> Result<(), Error<E>> {
-        if day < 1 || day > 31 {
+        if !(1..=31).contains(&day) {
             return Err(Error::InvalidInputData);
         }
         let data: u8 = self.read_register(Register::DAY_ALARM)?; // read current value

@@ -181,6 +181,10 @@ use embedded_hal as hal;
 use hal::i2c::I2c;
 // use hal:::i2c::{Write, WriteRead};
 
+pub use rtcc::{
+    DateTimeAccess, Datelike, Hours, NaiveDate, NaiveDateTime, NaiveTime, Rtcc, Timelike,
+};
+
 /// All possible errors in this crate
 #[derive(Debug)]
 pub enum Error<E> {
@@ -196,12 +200,12 @@ impl Register {
     const CTRL_STATUS_1: u8 = 0x00;
     const CTRL_STATUS_2: u8 = 0x01;
     const VL_SECONDS: u8 = 0x02;
-    //const MINUTES           : u8 = 0x03;
-    //const HOURS             : u8 = 0x04;
-    //const DAYS              : u8 = 0x05;
-    //const WEEKDAYS          : u8 = 0x06;
+    const MINUTES           : u8 = 0x03;
+    const HOURS             : u8 = 0x04;
+    const DAYS              : u8 = 0x05;
+    const WEEKDAYS          : u8 = 0x06;
     const CENTURY_MONTHS: u8 = 0x07;
-    //const YEARS             : u8 = 0x08;
+    const YEARS             : u8 = 0x08;
     const MINUTE_ALARM: u8 = 0x09;
     const HOUR_ALARM: u8 = 0x0A;
     const DAY_ALARM: u8 = 0x0B;
@@ -288,6 +292,14 @@ where
             .and(Ok(data[0]))
     }
 
+    /// Read consecutive blocks starting from a register.
+    fn read_register_block(&mut self, register: u8, data: &mut [u8]) -> Result<(), Error<E>> {
+        self.i2c
+            .write_read(DEVICE_ADDRESS, &[register], data)
+            .map_err(Error::I2C)
+            .and(Ok(()))
+    }
+    
     /// Check if specific bits are set.
     fn is_register_bit_flag_high(&mut self, address: u8, bitmask: u8) -> Result<bool, Error<E>> {
         let data = self.read_register(address)?;
